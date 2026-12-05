@@ -9,6 +9,9 @@ interface Group { title: string; note?: string; lines: Line[] }
 
 const CC_BY = 'https://creativecommons.org/licenses/by/4.0/';
 const CC0 = 'https://creativecommons.org/publicdomain/zero/1.0/';
+const CC_BY_3 = 'https://creativecommons.org/licenses/by/3.0/';
+const CC_BY_SA_3 = 'https://creativecommons.org/licenses/by-sa/3.0/';
+const CC_BY_SA_4 = 'https://creativecommons.org/licenses/by-sa/4.0/';
 const OFL = 'https://openfontlicense.org';
 
 const GROUPS = (): Group[] => [
@@ -22,11 +25,31 @@ const GROUPS = (): Group[] => [
     }),
   },
   {
-    title: 'Avatars',
+    title: 'Characters',
+    note: 'Re-rigged onto one shared skeleton for BodyArcade. Adaptations of share-alike models are offered under the same licence.',
     lines: [
-      { what: 'Female Mannequin (Universal Animation Library 2)', link: 'https://opengameart.org/content/universal-animation-library-2', who: 'Quaternius', whoUrl: 'https://quaternius.com', terms: 'CC0', termsUrl: CC0 },
-      { what: 'Astronaut and Erika (100Avatars R1)', link: 'https://github.com/ToxSam/open-source-avatars', who: 'Polygonal Mind', terms: 'CC0', termsUrl: CC0 },
-      { what: 'Robot and hand puppets', who: 'BodyArcade', terms: 'built in code' },
+      { what: 'Animated Character', link: 'https://opengameart.org/content/animated-character-0', who: 'Zsky', whoUrl: 'https://www.patreon.com/Zsky', terms: 'CC BY 4.0', termsUrl: CC_BY },
+      { what: 'Rigged T-Pose Human Male w/ 50 Face Blendshapes', link: 'https://sketchfab.com/3d-models/rigged-t-pose-human-male-w-50-face-blendshapes-cc7e4596bcd145208a6992c757854c07', who: 'Mike Alger', terms: 'CC BY 4.0', termsUrl: CC_BY },
+      { what: 'LowPoly Fitness Characters', link: 'https://opengameart.org/content/lowpoly-fitness-characters', who: 'iPoly3D', terms: 'CC0', termsUrl: CC0 },
+      { what: 'By-herb-black', link: 'https://opengameart.org/content/by-herb-black', who: 'doudoulolita', terms: 'CC BY-SA 3.0 / GPL', termsUrl: CC_BY_SA_3 },
+      { what: 'Theo the Teddy', link: 'https://opengameart.org/content/theo-the-teddy', who: 'Benjamin Pickhardt (hc), hackcraft.de', terms: 'CC BY-SA 3.0', termsUrl: CC_BY_SA_3 },
+      { what: 'Low Spec Buck (Big Buck Bunny)', link: 'https://opengameart.org/content/low-spec-buck-frankie', who: 'pistachio; Big Buck Bunny © Blender Foundation', whoUrl: 'https://peach.blender.org', terms: 'CC BY 3.0', termsUrl: CC_BY_3 },
+      { what: 'Monkeys (chimp)', link: 'https://opengameart.org/content/monkeys', who: 'doudoulolita', terms: 'CC BY-SA 3.0', termsUrl: CC_BY_SA_3 },
+      { what: 'Monkey 3D model', link: 'https://opengameart.org/content/monkey-3d-model-rigged-fbx', who: 'tomk', terms: 'CC0', termsUrl: CC0 },
+      { what: 'Lemur', link: 'https://opengameart.org/content/lemur', who: 'NewDLC', terms: 'CC0', termsUrl: CC0 },
+      { what: 'Poule – 3D Chicken Character', link: 'https://opengameart.org/content/poule-3d-chicken-character', who: 'Gundy', terms: 'CC BY-SA 4.0', termsUrl: CC_BY_SA_4 },
+      { what: 'Universal Animation Library 1 and 2 (skeleton, idles)', link: 'https://opengameart.org/content/universal-animation-library-2', who: 'Quaternius', whoUrl: 'https://quaternius.com', terms: 'CC0', termsUrl: CC0 },
+      { what: 'Hand puppets', who: 'BodyArcade', terms: 'built in code' },
+    ],
+  },
+  {
+    title: 'Dance takes',
+    note: 'Motion captured from these clips and retargeted onto Buck, the chicken, the lemur and Theo.',
+    lines: [
+      { what: 'Grands battements et pirouettes; Saut de chat', link: 'https://commons.wikimedia.org/wiki/File:Grands_battements_et_pirouettes.ogv', who: 'Fanny Schertzer', terms: 'CC BY-SA 3.0', termsUrl: CC_BY_SA_3 },
+      { what: 'Demonstration of a 2-step', link: 'https://commons.wikimedia.org/wiki/File:Demonstration_of_a_2-step.webm', who: 'VincaniTV', terms: 'CC BY 3.0', termsUrl: CC_BY_3 },
+      { what: 'The Best Moonwalk Ever', link: 'https://commons.wikimedia.org/wiki/File:The_Best_Moonwalk_Ever,_The_Best_Michael_Jackson_performance.webm', who: 'RichKaz', terms: 'CC BY 3.0', termsUrl: CC_BY_3 },
+      { what: 'Popping dancer', link: 'https://commons.wikimedia.org/wiki/File:Popping_dancer.gif', who: 'Fabrice Tiercelin · Oliver (IMPRO)', terms: 'CC BY 3.0', termsUrl: CC_BY_3 },
     ],
   },
   {

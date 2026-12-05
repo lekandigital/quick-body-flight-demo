@@ -55,6 +55,7 @@ import type { Avatar, BoneName } from './rig/types';
 import {
   type AvatarId,
   isAvatarId,
+  DEFAULT_AVATAR,
   isAvatarAvailable,
   probeOptionalAvatars,
   getAvatarDef,
@@ -62,6 +63,7 @@ import {
   loadAvatarById,
 } from './rig/avatarRegistry';
 import { getGeneratedAvatarDef } from './rig/generatedAvatarRegistry';
+import { type DancePlayer, isDanceMove, hasDances, loadDance } from './rig/dances';
 import { EvalCollector } from './eval/runner';
 import { createRecorder, createRecordButton, updateRecordButton } from './record/recorder';
 
@@ -192,12 +194,13 @@ async function boot() {
   }
   if (params.has('avatar')) {
     const av = params.get('avatar')!;
-    config.avatar = isAvatarId(av) ? av : 'astronaut';
+    config.avatar = isAvatarId(av) ? av : DEFAULT_AVATAR;
   }
   // optional avatars (local-only files) leave the cycle when absent; a
   // persisted/requested choice that's gone falls back to the default
   await probeOptionalAvatars();
-  if (!isAvatarAvailable(config.avatar)) config.avatar = 'astronaut';
+  // a saved id from an earlier build (astronaut, mannequin…) is no longer an avatar
+  if (!isAvatarId(config.avatar) || !isAvatarAvailable(config.avatar)) config.avatar = DEFAULT_AVATAR;
   createAvatarCards();
 
   // command-bar mode selector: Character is the only live mode this side
@@ -642,6 +645,28 @@ async function boot() {
   let avatarLoading = false;
   let currentAvatarId: AvatarId = 'robot';
 
+  // hidden: ?dance=<move> plays a captured take (src/rig/dances.ts) on the
+  // current character instead of the tracked avatar; characters without
+  // takes stay live-tracked
+  const danceParam = params.get('dance') ?? '';
+  const danceMove = isDanceMove(danceParam) ? danceParam : null;
+  let dance: DancePlayer | null = null;
+  async function syncDance(id: AvatarId): Promise<void> {
+    if (!danceMove) return;
+    if (dance) { dance.dispose(); dance = null; }
+    avatar.object.visible = true;
+    if (!hasDances(id)) return;
+    try {
+      const next = await loadDance(id, danceMove);
+      if (currentAvatarId !== id) { next.dispose(); return; }
+      stage.scene.add(next.avatar.object);
+      avatar.object.visible = false;
+      dance = next;
+    } catch (err) {
+      console.error(`Failed to load dance "${danceMove}" for ${id}`, err);
+    }
+  }
+
   function setTreeOpacity(obj: THREE.Object3D, opacity: number): void {
     obj.traverse((o) => {
       const mesh = o as THREE.Mesh;
@@ -698,6 +723,7 @@ async function boot() {
       installVisualQaHook();
       currentAvatarId = id;
       crossfadeAvatars(prev);
+      void syncDance(id);
     } catch (err) {
       const def = getAvatarDef(id);
       // error, not warn: eval counts console errors, so a failed load can
@@ -1672,6 +1698,7 @@ async function boot() {
     } else {
       retargeter.tick(dt);
       avatar.update(dt, time);
+      dance?.tick(dt);
     }
     ghosts.tick(dt, time);
     vfx.tick(dt, avatar);

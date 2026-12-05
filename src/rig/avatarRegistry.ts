@@ -7,47 +7,59 @@ import { loadRiggedAvatar, type RiggedOptions } from './rigged';
 import { createRobot } from './robot';
 import type { Avatar } from './types';
 import { asset } from '../base';
+// Character lab (2026-11-19): real models re-rigged onto the shared UAL2
+// standard skeleton, each with its measured movement profile. Only the
+// characters whose model licences allow redistribution ship here; the lab's
+// fan models of film/game characters stay local and are not registered.
+import { animatedCharacter } from './characters/animated-character';
+import { realisticMan } from './characters/realistic-man';
+import { fitnessPerson } from './characters/fitness-person';
+import { byHerbBlack } from './characters/by-herb-black';
+import { theo } from './characters/theo';
+import { bigBuckBunny } from './characters/big-buck-bunny';
+import { chimp } from './characters/chimp';
+import { monkey } from './characters/monkey';
+import { lemur } from './characters/lemur';
+import { chicken } from './characters/chicken';
 
-/** Supported avatar identifiers. */
-export type AvatarId = 'robot' | 'astronaut' | 'erika' | 'woody' | 'sakurada' | 'mulher4' | 'ual2f' | 'femgirl';
+/** Supported avatar identifiers. 'robot' is the internal boot placeholder only. */
+export type AvatarId =
+  | 'animated-character' | 'realistic-man' | 'fitness-person' | 'by-herb-black' | 'theo'
+  | 'big-buck-bunny' | 'chimp' | 'monkey' | 'lemur' | 'chicken' | 'robot';
+
+/** The character shown first (and the fallback for stale saved/URL ids). */
+export const DEFAULT_AVATAR: AvatarId = 'animated-character';
 
 interface AvatarDef {
   id: AvatarId;
   label: string;
   type: 'procedural' | 'vrm' | 'rigged';
-  /** demo-video clone change: options for original rigged GLB/FBX humanoids */
+  /** options for original rigged GLB/FBX models */
   rigged?: RiggedOptions;
-  /** VRM/GLB URL served from public/. Only for type='vrm'. */
+  /** VRM/GLB URL served from public/. */
   url?: string;
   /** Local-only asset (not in the repo/deploy): hidden from cycling when
-   *  its file is absent. Gate-1 decision for woody (non-redistributable). */
+   *  its file is absent. */
   optional?: boolean;
+  /** Never listed, cycled or accepted from a URL/saved setting. */
+  internal?: boolean;
 }
 
+const character = (id: AvatarId, label: string, def: RiggedOptions['character']): AvatarDef =>
+  ({ id, label, type: 'rigged', url: asset(`/avatars/characters/${id}/${id}.lab.glb`), rigged: { character: def } });
+
 const REGISTRY: readonly AvatarDef[] = [
-  { id: 'robot', label: 'robot', type: 'procedural' },
-  { id: 'astronaut', label: 'astronaut', type: 'vrm', url: asset('/avatars/astronaut.vrm') },
-  // Gate-4 addition: CC0 (100Avatars R1 #053), real articulated fingers
-  { id: 'erika', label: 'erika', type: 'vrm', url: asset('/avatars/erika.vrm') },
-  { id: 'woody', label: 'woody', type: 'vrm', url: asset('/avatars/woody.vrm'), optional: true },
-  // demo-video clone change (NOT upstream): VRoid Project sample "Sakurada Fumiriya",
-  // CC0 per OpenGameArt "VRoid Studio CC0 models"; VRM meta: VRoid Hub terms,
-  // redistribution + commercial use allowed, credit unnecessary. Local file, untracked.
-  { id: 'sakurada', label: 'sakurada', type: 'vrm', url: asset('/avatars/sakurada.vrm'), optional: true },
-  // original rigged FBX/GLB humanoids from OpenGameArt (all CC0), loaded as-is
-  // by src/rig/rigged.ts. Only the mannequin ships with the glass build; the
-  // others stay optional local files (probed, hidden when absent).
-  { id: 'mulher4', label: 'mulher 4', type: 'rigged', url: asset('/avatars/rigged/mulher4/parado.fbx'), optional: true,
-    rigged: { height: 1.68 } }, // byzmod3d "MULHER 4", Mixamo rig
-  { id: 'ual2f', label: 'mannequin', type: 'rigged', url: asset('/avatars/rigged/ual2f/Mannequin_F.glb'), optional: true,
-    rigged: { height: 1.7, boneMap: {
-      hips: 'pelvis', chest: 'spine_03', neck: 'neck_01', head: 'Head',
-      leftUpperArm: 'upperarm_l', leftLowerArm: 'lowerarm_l', leftHand: 'hand_l',
-      rightUpperArm: 'upperarm_r', rightLowerArm: 'lowerarm_r', rightHand: 'hand_r',
-      leftUpperLeg: 'thigh_l', leftLowerLeg: 'calf_l', leftFoot: 'foot_l',
-      rightUpperLeg: 'thigh_r', rightLowerLeg: 'calf_r', rightFoot: 'foot_r' } } }, // Quaternius UAL2 female mannequin
-  { id: 'femgirl', label: 'low poly girl', type: 'rigged', url: asset('/avatars/rigged/femgirl/mixamo_MODELO_ZE.fbx'), optional: true,
-    rigged: { height: 1.66 } }, // byzmod3d "LOW POLY FEMALE GIRL", Mixamo rig, one skeleton copy per mesh
+  character('animated-character', 'animated character', animatedCharacter),
+  character('realistic-man', 'realistic man', realisticMan),
+  character('fitness-person', 'fitness person', fitnessPerson),
+  character('by-herb-black', 'by-herb-black', byHerbBlack),
+  character('theo', 'theo the teddy', theo),
+  character('big-buck-bunny', 'big buck bunny', bigBuckBunny),
+  character('chimp', 'chimp', chimp),
+  character('monkey', 'monkey', monkey),
+  character('lemur', 'lemur', lemur),
+  character('chicken', 'chicken in sneakers', chicken),
+  { id: 'robot', label: 'robot', type: 'procedural', internal: true },
 ];
 
 /** IDs whose optional asset probe failed; excluded from cycling. */
@@ -85,20 +97,20 @@ export function getAvatarDef(id: AvatarId): AvatarDef {
   return def;
 }
 
-/** Cycle order: robot → astronaut → woody → robot, skipping avatars whose
- *  optional file is absent on this machine. */
+/** Cycle order follows REGISTRY, skipping the internal placeholder and
+ *  avatars whose optional file is absent on this machine. */
 export function nextAvatarId(id: AvatarId): AvatarId {
   const idx = REGISTRY.findIndex((d) => d.id === id);
   for (let step = 1; step <= REGISTRY.length; step++) {
     const next = REGISTRY[(idx + step) % REGISTRY.length];
-    if (isAvatarAvailable(next.id)) return next.id;
+    if (!next.internal && isAvatarAvailable(next.id)) return next.id;
   }
-  return 'robot'; // unreachable: robot is never optional
+  return DEFAULT_AVATAR;
 }
 
 /** Type-guard for URL param / localStorage values. */
 export function isAvatarId(value: string): value is AvatarId {
-  return REGISTRY.some((d) => d.id === value);
+  return REGISTRY.some((d) => d.id === value && !d.internal);
 }
 
 /** Load an avatar by ID. Robot is synchronous but wrapped in a promise for
