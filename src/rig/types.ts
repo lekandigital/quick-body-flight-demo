@@ -1,5 +1,4 @@
 import type * as THREE from 'three';
-import type { MovementProfile, QuarantinedPart } from './characters';
 
 /** Humanoid bone names shared by the robot and (later) VRM avatars. */
 export type BoneName =
@@ -40,14 +39,6 @@ export type JointName =
 
 export interface Avatar {
   name: string;
-  movementProfile?: MovementProfile;
-  quarantinedParts?: QuarantinedPart[];
-  clips?: THREE.AnimationClip[];
-  /** Wind velocity in world metres/second, applied only to audited secondary bones. */
-  setWind?(velocity: THREE.Vector3): void;
-  /** Water flow uses the same audited chains with denser damping. */
-  setWaterFlow?(velocity: THREE.Vector3): void;
-  sampleIdle?(bone: BoneName, time: number): THREE.Quaternion | undefined;
   object: THREE.Object3D;
   /** head collider for face-touch: center in head-bone LOCAL space +
    *  radius (m). Computed from real geometry at load; without it the

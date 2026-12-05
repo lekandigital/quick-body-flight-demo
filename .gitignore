@@ -97,6 +97,3 @@ permissions.local.md
 
 # built static sites (scripts/build-bodyarcade.mjs)
 deploy/
-
-# Shipped character-lab rigs and dance takes (licences beside each, credits in the app)
-!public/avatars/characters/**/*.glb

@@ -17,29 +17,19 @@ interface CardDef {
   note: string;
 }
 
-// Character lab rigs (2026-11-19): every card is a real model on the shared
-// standard skeleton. Chips say what the hands can do, honestly.
 const CARDS: CardDef[] = [
-  { id: 'animated-character', label: 'animated character', glyph: '◆', chip: 'Fingers · full body', chipClass: 'ok',
-    note: 'authored colours · source idle · five expressions' },
-  { id: 'realistic-man', label: 'realistic man', glyph: '◆', chip: '50 face shapes', chipClass: 'ok',
-    note: 'articulated fingers · original texture · idle expressions' },
-  { id: 'fitness-person', label: 'fitness person', glyph: '◆', chip: 'Fingers · full body', chipClass: 'ok',
-    note: 'articulated fingers · original flat colours' },
-  { id: 'by-herb-black', label: 'by-herb-black', glyph: '◆', chip: 'Palm hands', chipClass: 'ok',
-    note: '1.2 m helmet kid · original colours · measured rig' },
-  { id: 'theo', label: 'theo the teddy', glyph: '◆', chip: 'Palm hands', chipClass: 'ok',
-    note: '1 m blue teddy · short limbs · rigid sneakers' },
-  { id: 'big-buck-bunny', label: 'big buck bunny', glyph: '◆', chip: 'Creature', chipClass: 'ok',
-    note: 'short legs · wide torso · spring ears' },
-  { id: 'chimp', label: 'chimp', glyph: '◆', chip: 'Creature', chipClass: 'ok',
-    note: 'long arms · palm hands · retained tail' },
-  { id: 'monkey', label: 'monkey', glyph: '◆', chip: 'Creature', chipClass: 'ok',
-    note: 'long arms · palm hands · spring tail' },
-  { id: 'lemur', label: 'lemur', glyph: '◆', chip: 'Creature', chipClass: 'ok',
-    note: 'upright primate · ringed spring tail · native idle' },
-  { id: 'chicken', label: 'chicken in sneakers', glyph: '◆', chip: 'Creature', chipClass: 'ok',
-    note: 'feather wings follow the arms · native idle' },
+  { id: 'ual2f', label: 'mannequin', glyph: '◇', chip: 'Full body', chipClass: 'ok',
+    note: 'the model from the demo video' },
+  // honest labels (Gate-3 live findings): neither default avatar has
+  // movable finger geometry; the robot's face-touch reads reach-to-collar
+  { id: 'robot', label: 'robot', glyph: '◼', chip: 'Fingers not supported', chipClass: 'warn',
+    note: 'mitt hands; face-touch lands at the collar' },
+  { id: 'astronaut', label: 'astronaut', glyph: '▲', chip: 'Fingers not supported', chipClass: 'warn',
+    note: 'mitten gloves; face-touch and body fully supported' },
+  { id: 'erika', label: 'erika', glyph: '⬟', chip: 'Fully supported', chipClass: 'ok',
+    note: 'articulated fingers — open, fist, and point read' },
+  { id: 'woody', label: 'woody', glyph: '◆', chip: 'Experimental · local', chipClass: 'exp',
+    note: 'local file only — never ships with the app' },
 ];
 
 let listenerInstalled = false;

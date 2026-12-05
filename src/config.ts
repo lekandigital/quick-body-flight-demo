@@ -44,7 +44,7 @@ const DEFAULTS: Config = {
   slerpRate: 28,
   relaxSec: 0.7,
   model: 'full',
-  avatar: 'animated-character', // glass build: Zsky's Animated Character (CC BY 4.0), character-lab rig
+  avatar: 'ual2f', // glass build: the CC0 Quaternius mannequin from the demo video
   bodyMode: 'upper',
   rootMotion: true,
   wristGain: 1.25,
