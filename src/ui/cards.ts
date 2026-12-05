@@ -17,19 +17,49 @@ interface CardDef {
   note: string;
 }
 
+// Character lab rigs (2026-11-19): every card is a real model on the shared
+// standard skeleton. Chips say what the hands can do, honestly.
 const CARDS: CardDef[] = [
-  { id: 'ual2f', label: 'mannequin', glyph: '◇', chip: 'Full body', chipClass: 'ok',
-    note: 'the model from the demo video' },
-  // honest labels (Gate-3 live findings): neither default avatar has
-  // movable finger geometry; the robot's face-touch reads reach-to-collar
-  { id: 'robot', label: 'robot', glyph: '◼', chip: 'Fingers not supported', chipClass: 'warn',
-    note: 'mitt hands; face-touch lands at the collar' },
-  { id: 'astronaut', label: 'astronaut', glyph: '▲', chip: 'Fingers not supported', chipClass: 'warn',
-    note: 'mitten gloves; face-touch and body fully supported' },
-  { id: 'erika', label: 'erika', glyph: '⬟', chip: 'Fully supported', chipClass: 'ok',
-    note: 'articulated fingers — open, fist, and point read' },
-  { id: 'woody', label: 'woody', glyph: '◆', chip: 'Experimental · local', chipClass: 'exp',
-    note: 'local file only — never ships with the app' },
+  { id: 'animated-character', label: 'animated character', glyph: '◆', chip: 'Fingers · full body', chipClass: 'ok',
+    note: 'authored colours · source idle · five expressions' },
+  { id: 'realistic-man', label: 'realistic man', glyph: '◆', chip: '50 face shapes', chipClass: 'ok',
+    note: 'articulated fingers · original texture · idle expressions' },
+  { id: 'fitness-person', label: 'fitness person', glyph: '◆', chip: 'Fingers · full body', chipClass: 'ok',
+    note: 'articulated fingers · original flat colours' },
+  { id: 'by-herb-black', label: 'by-herb-black', glyph: '◆', chip: 'Palm hands', chipClass: 'ok',
+    note: '1.2 m helmet kid · original colours · measured rig' },
+  { id: 'theo', label: 'theo the teddy', glyph: '◆', chip: 'Palm hands', chipClass: 'ok',
+    note: '1 m blue teddy · short limbs · rigid sneakers' },
+  { id: 'big-buck-bunny', label: 'big buck bunny', glyph: '◆', chip: 'Creature', chipClass: 'ok',
+    note: 'short legs · wide torso · spring ears' },
+  { id: 'chimp', label: 'chimp', glyph: '◆', chip: 'Creature', chipClass: 'ok',
+    note: 'long arms · palm hands · retained tail' },
+  { id: 'monkey', label: 'monkey', glyph: '◆', chip: 'Creature', chipClass: 'ok',
+    note: 'long arms · palm hands · spring tail' },
+  { id: 'lemur', label: 'lemur', glyph: '◆', chip: 'Creature', chipClass: 'ok',
+    note: 'upright primate · ringed spring tail · native idle' },
+  { id: 'chicken', label: 'chicken in sneakers', glyph: '◆', chip: 'Creature', chipClass: 'ok',
+    note: 'feather wings follow the arms · native idle' },
+  { id: 'woody', label: 'woody', glyph: '◆', chip: 'Fingers · full body', chipClass: 'ok',
+    note: 'sheriff · six original textures · source idle' },
+  { id: 'shrek', label: 'shrek', glyph: '◆', chip: 'Palm hands', chipClass: 'ok',
+    note: '1.9 m heavy build · slower, weightier response' },
+  { id: 'elsa', label: 'elsa', glyph: '◆', chip: 'Palm hands', chipClass: 'ok',
+    note: 'cape and braid move · high knees pass through the gown' },
+  { id: 'yoda', label: 'yoda', glyph: '◆', chip: 'Palm hands', chipClass: 'ok',
+    note: '0.66 m · robe retained · short native legs' },
+  { id: 'leon', label: 'leon', glyph: '◆', chip: 'Palm hands', chipClass: 'ok',
+    note: '1.8 m · original textures · large file, slow to load' },
+  { id: 'jack-sparrow', label: 'jack sparrow', glyph: '◆', chip: 'Palm hands', chipClass: 'ok',
+    note: 'coat, sash and dreadlocks move · deep crouches clip the coat' },
+  { id: 'crash-bandicoot', label: 'crash bandicoot', glyph: '◆', chip: 'Palm hands', chipClass: 'ok',
+    note: 'PS1 facets · big head · rigid sneakers' },
+  { id: 'mike-wazowski', label: 'mike wazowski', glyph: '◆', chip: 'Creature', chipClass: 'ok',
+    note: 'one-eyed ball · thin limbs · bounded arms' },
+  { id: 'king-kong', label: 'king kong', glyph: '◆', chip: 'Creature', chipClass: 'ok',
+    note: '3 m ape · native hunch and knuckle idle' },
+  { id: 't-rex', label: 't-rex', glyph: '◆', chip: 'Creature', chipClass: 'ok',
+    note: '4 m biped · counterweight tail · large file, slow to load' },
 ];
 
 let listenerInstalled = false;

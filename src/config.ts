@@ -44,7 +44,7 @@ const DEFAULTS: Config = {
   slerpRate: 28,
   relaxSec: 0.7,
   model: 'full',
-  avatar: 'ual2f', // glass build: the CC0 Quaternius mannequin from the demo video
+  avatar: 'woody', // glass build: Woody, character-lab rig (published with the site owner's permission)
   bodyMode: 'upper',
   rootMotion: true,
   wristGain: 1.25,

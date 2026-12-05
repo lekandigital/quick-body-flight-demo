@@ -13,6 +13,7 @@ import { BodyFrame, mpToThree } from '../pose/bodyFrame';
 import type { LandmarkPoint } from '../pose/types';
 import type { Avatar, BoneName, JointName } from './types';
 import { config } from '../config';
+import { FootPlants, limitCharacterJoint } from './characters/movement';
 
 const VIS_ON = 0.55;
 const VIS_OFF = 0.45;
@@ -131,6 +132,7 @@ export class Retargeter {
   private body = new BodyFrame();
   private states = new Map<BoneName, BoneState>();
   private avatar: Avatar;
+  private footPlants?: FootPlants;
   /** torso rotation is enacted relative to this zero pose (calibration). */
   private bodyZeroInv = new THREE.Quaternion();
 
@@ -151,6 +153,9 @@ export class Retargeter {
   readonly faceTouchDebug = { left: { w: 0, dist: -1, headR: 0.12 }, right: { w: 0, dist: -1, headR: 0.12 } };
   // idle-life clock (micro weight shifts while tracking is lost)
   private idleT = 0;
+  private clipFallback = true;
+  /** Wind/air held poses relax to bind on missing channels, without playing clips. */
+  setClipFallback(enabled: boolean): void { this.clipFallback = enabled; }
 
   // root motion state
   private rootRest = new THREE.Vector3();
@@ -216,6 +221,7 @@ export class Retargeter {
       };
       this.states.set(name, st);
     }
+    this.footPlants = avatar.movementProfile ? new FootPlants(avatar, avatar.movementProfile) : undefined;
     this.loadCalibration();
 
     for (const spec of LIMB_SPECS) {
@@ -300,6 +306,13 @@ export class Retargeter {
       return;
     }
 
+    if (this.footPlants) {
+      const stature = Math.max(norm[LM.leftAnkle].y, norm[LM.rightAnkle].y) - norm[LM.nose].y;
+      for (const side of ['left', 'right'] as const) {
+        const index = side === 'left' ? LM.leftAnkle : LM.rightAnkle;
+        this.footPlants.observe(side, config.bodyMode === 'full' && world[index].visibility > VIS_ON ? norm[index].y : null, this.frameMs, stature);
+      }
+    }
     const bodyOk = this.body.update(world);
     if (bodyOk) {
       this.updateChest();
@@ -345,7 +358,11 @@ export class Retargeter {
       // them sideways every time the person leans.
 
       // world → bone parent-local
-      st.node.parent!.getWorldQuaternion(tmpQ1).invert();
+      const side = spec.bone.startsWith('left') ? 'left' : 'right';
+      const parentState = spec.bone.endsWith('LowerArm') ? this.states.get(`${side}UpperArm`) : spec.bone.endsWith('LowerLeg') ? this.states.get(`${side}UpperLeg`) : undefined;
+      if (this.avatar.movementProfile && parentState && st.node.parent === parentState.node) {
+        parentState.node.parent!.getWorldQuaternion(tmpQ1).multiply(parentState.liveTarget).invert();
+      } else st.node.parent!.getWorldQuaternion(tmpQ1).invert();
       const dParentLocal = dir.applyQuaternion(tmpQ1);
 
       // swing from rest direction, on top of rest local, then correction
@@ -357,6 +374,7 @@ export class Retargeter {
         if (fa > MAX_FOOT_SWING) tmpQ2.slerp(IDENTITY, 1 - MAX_FOOT_SWING / fa);
       }
       this.commitTarget(st, tmpQ2.multiply(st.restLocal).multiply(st.correction));
+      if (this.avatar.movementProfile && spec.bone.endsWith('UpperArm')) this.alignElbowPlane(side, st, world);
     }
 
     if (bodyOk) this.updateFaceTouch(world);
@@ -376,6 +394,35 @@ export class Retargeter {
       }
       st.wasConfident = st.confident;
     }
+  }
+
+  /** Orient humerus roll from shoulder/elbow/wrist so the one-way elbow hinge
+   * follows the person's bend plane. A fixed rest-plane hinge blocks overhead hands. */
+  private alignElbowPlane(side: 'left' | 'right', upper: BoneState, world: LandmarkPoint[]): void {
+    const indices = side === 'left' ? [LM.leftShoulder, LM.leftElbow, LM.leftWrist] : [LM.rightShoulder, LM.rightElbow, LM.rightWrist];
+    if (indices.some((i) => world[i].visibility < VIS_OFF)) return;
+    const a = mpToThree(world[indices[0]], new THREE.Vector3());
+    const b = mpToThree(world[indices[1]], new THREE.Vector3());
+    const c = mpToThree(world[indices[2]], new THREE.Vector3());
+    const u = b.clone().sub(a).normalize(), v = c.sub(b).normalize();
+    const normal = u.clone().cross(v);
+    if (normal.lengthSq() < 0.01) return; // near-straight elbow has no reliable bend plane
+    const chest = this.states.get('chest');
+    const intoAvatar = (direction: THREE.Vector3) => {
+      direction.applyQuaternion(this.body.quatInv);
+      if (chest) direction.applyQuaternion(chest.restWorldInv).applyQuaternion(chest.node.getWorldQuaternion(new THREE.Quaternion()));
+      return direction.normalize();
+    };
+    intoAvatar(u); intoAvatar(normal);
+    const hinge = this.avatar.movementProfile!.hinge[`${side}LowerArm`];
+    if (!hinge) return;
+    const parent = upper.node.parent!.getWorldQuaternion(new THREE.Quaternion());
+    const desiredWorld = parent.clone().multiply(upper.liveTarget);
+    const axis = new THREE.Vector3(...hinge.axisWorld).applyQuaternion(upper.restWorldInv).applyQuaternion(desiredWorld);
+    axis.addScaledVector(u, -axis.dot(u)).normalize();
+    const roll = Math.atan2(u.dot(axis.clone().cross(normal)), axis.dot(normal));
+    desiredWorld.premultiply(new THREE.Quaternion().setFromAxisAngle(u, roll));
+    this.commitTarget(upper, parent.invert().multiply(desiredWorld));
   }
 
   /** Smoothed mean angular velocity of confident bones (rad/s) — the
@@ -840,7 +887,7 @@ export class Retargeter {
     const dx = THREE.MathUtils.clamp((hipX - this.baseHipX) * 1.4, -0.5, 0.5);
     const dy = THREE.MathUtils.clamp((this.baseHipY! - hipY) * 0.6, -0.12, 0.12);
     const dz = THREE.MathUtils.clamp((shoulderW / this.baseShoulderW! - 1) * 1.2, -0.35, 0.35);
-    this.rootTarget.set(dx, dy, dz);
+    this.rootTarget.set(dx, dy, dz).multiplyScalar(this.avatar.movementProfile?.rootMotionScale ?? 1);
   }
 
   /** Number of bones currently tracking (confident); for the signal chain. */
@@ -848,6 +895,17 @@ export class Retargeter {
     let n = 0;
     for (const st of this.states.values()) if (st.confident) n++;
     return n;
+  }
+
+  trackingBones(): BoneName[] { return [...this.states].filter(([, st]) => st.confident).map(([name]) => name); }
+
+  /** Review metric: enacted pose versus the current, constrained idle sample. */
+  idlePoseErrorDegrees(bone: BoneName): number {
+    const st = this.states.get(bone);
+    if (!st) return 0;
+    const expected = (this.clipFallback ? this.avatar.sampleIdle?.(bone, this.idleT) : undefined) ?? st.restLocal.clone();
+    limitCharacterJoint(bone, expected, st.restLocal, st.restWorld, this.avatar.movementProfile);
+    return THREE.MathUtils.radToDeg(st.node.quaternion.angleTo(expected));
   }
 
   /** Render tick: slerp bones toward targets; decay unconfident bones.
@@ -862,10 +920,13 @@ export class Retargeter {
       this.rootYaw += (this.rootYawTarget - this.rootYaw) * (1 - Math.exp(-dt / 0.09));
       this.avatar.object.rotation.y = this.rootYaw;
     }
-    const k = 1 - Math.exp(-config.slerpRate * dt);
-    const kHand = 1 - Math.exp(-config.slerpRate * 0.7 * dt); // wrist lag
+    const profile = this.avatar.movementProfile;
+    if (profile && !this.states.get('leftLowerLeg')?.confident && !this.states.get('rightLowerLeg')?.confident) this.rootTarget.y *= Math.exp(-dt / 0.7);
+    const rate = profile?.smoothing.body ?? config.slerpRate;
+    const k = 1 - Math.exp(-rate * dt);
+    const kHand = 1 - Math.exp(-(profile?.smoothing.hands ?? config.slerpRate * 0.7) * dt); // wrist lag
     const kDecay = 1 - Math.exp(-dt / config.relaxSec);
-    for (const st of this.states.values()) {
+    for (const [name, st] of this.states) {
       if (st.confident) {
         // re-acquisition: ease from the held pose back onto the live
         // target over REACQ_SEC (smoothstep) — re-entry never snaps
@@ -885,7 +946,8 @@ export class Retargeter {
           tmpQ1.setFromAxisAngle(st.velAxis, coast * dt);
           st.target.premultiply(tmpQ1);
         }
-        st.target.slerp(st.restLocal, kDecay);
+        const idle = (this.clipFallback ? this.avatar.sampleIdle?.(name, this.idleT) : undefined);
+        st.target.slerp(idle ?? st.restLocal, kDecay);
 
         // idle life: once settled (>1.5 s lost), chest and head pick up a
         // slow micro sway so the figure never reads as frozen
@@ -907,10 +969,13 @@ export class Retargeter {
         st.target.slerp(st.restLocal, 1 - MAX_SWING_FROM_REST / dev);
       }
 
+      limitCharacterJoint(name, st.target, st.restLocal, st.restWorld, profile);
+
       // during the re-acquisition blend the node also slerps at half rate —
       // the detector's own re-convergence wobble was reading as fidget live
       const settling = st.confident && st.reacqSec < st.reacqDur;
-      const kEff = st.isHand ? kHand : settling ? k * 0.5 : k;
+      const kChannel = name.endsWith('Foot') && profile ? 1 - Math.exp(-profile.smoothing.feet * dt) : k;
+      const kEff = st.isHand ? kHand : settling ? kChannel * 0.5 : kChannel;
       st.node.quaternion.slerp(st.target, kEff);
 
       // …and on the enacted bone: the slerp path between two in-limit
@@ -925,7 +990,10 @@ export class Retargeter {
     // root: heavily smoothed, never skates
     const kr = 1 - Math.exp(-6 * dt);
     tmpV1.copy(this.rootRest).add(this.rootTarget);
+    tmpV1.y += this.footPlants?.hipOffset ?? 0;
     this.avatar.object.position.lerp(tmpV1, kr);
+
+    this.footPlants?.update(dt, (name) => this.states.get(name)?.confident ?? false);
 
     // motion energy: smoothed mean angular velocity of tracking bones —
     // feeds the exaggeration overshoot, squash, and (later) velocity VFX
@@ -944,7 +1012,7 @@ export class Retargeter {
     // the figure a few percent (and widens it half that) — clamped so it
     // can never break a rig, and zero-cost when exaggeration is 1
     const exNow = config.exaggeration;
-    const sTarget = exNow > 1.001 ? Math.min(0.05, this.energy * (exNow - 1) * 0.012) : 0;
+    const sTarget = !profile && exNow > 1.001 ? Math.min(0.05, this.energy * (exNow - 1) * 0.012) : 0;
     this.squash += (sTarget - this.squash) * (1 - Math.exp(-dt / 0.1));
     if (this.squash > 0.0005) {
       this.avatar.object.scale.set(

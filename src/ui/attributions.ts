@@ -9,6 +9,10 @@ interface Group { title: string; note?: string; lines: Line[] }
 
 const CC_BY = 'https://creativecommons.org/licenses/by/4.0/';
 const CC0 = 'https://creativecommons.org/publicdomain/zero/1.0/';
+const CC_BY_3 = 'https://creativecommons.org/licenses/by/3.0/';
+const CC_BY_SA_3 = 'https://creativecommons.org/licenses/by-sa/3.0/';
+const CC_BY_SA_4 = 'https://creativecommons.org/licenses/by-sa/4.0/';
+const CC_BY_NC = 'https://creativecommons.org/licenses/by-nc/4.0/';
 const OFL = 'https://openfontlicense.org';
 
 const GROUPS = (): Group[] => [
@@ -22,11 +26,41 @@ const GROUPS = (): Group[] => [
     }),
   },
   {
-    title: 'Avatars',
+    title: 'Characters',
+    note: 'Re-rigged onto one shared skeleton for BodyArcade. Adaptations of share-alike models are offered under the same licence.',
     lines: [
-      { what: 'Female Mannequin (Universal Animation Library 2)', link: 'https://opengameart.org/content/universal-animation-library-2', who: 'Quaternius', whoUrl: 'https://quaternius.com', terms: 'CC0', termsUrl: CC0 },
-      { what: 'Astronaut and Erika (100Avatars R1)', link: 'https://github.com/ToxSam/open-source-avatars', who: 'Polygonal Mind', terms: 'CC0', termsUrl: CC0 },
-      { what: 'Robot and hand puppets', who: 'BodyArcade', terms: 'built in code' },
+      { what: 'Animated Character', link: 'https://opengameart.org/content/animated-character-0', who: 'Zsky', whoUrl: 'https://www.patreon.com/Zsky', terms: 'CC BY 4.0', termsUrl: CC_BY },
+      { what: 'Rigged T-Pose Human Male w/ 50 Face Blendshapes', link: 'https://sketchfab.com/3d-models/rigged-t-pose-human-male-w-50-face-blendshapes-cc7e4596bcd145208a6992c757854c07', who: 'Mike Alger', terms: 'CC BY 4.0', termsUrl: CC_BY },
+      { what: 'LowPoly Fitness Characters', link: 'https://opengameart.org/content/lowpoly-fitness-characters', who: 'iPoly3D', terms: 'CC0', termsUrl: CC0 },
+      { what: 'By-herb-black', link: 'https://opengameart.org/content/by-herb-black', who: 'doudoulolita', terms: 'CC BY-SA 3.0 / GPL', termsUrl: CC_BY_SA_3 },
+      { what: 'Theo the Teddy', link: 'https://opengameart.org/content/theo-the-teddy', who: 'Benjamin Pickhardt (hc), hackcraft.de', terms: 'CC BY-SA 3.0', termsUrl: CC_BY_SA_3 },
+      { what: 'Low Spec Buck (Big Buck Bunny)', link: 'https://opengameart.org/content/low-spec-buck-frankie', who: 'pistachio; Big Buck Bunny © Blender Foundation', whoUrl: 'https://peach.blender.org', terms: 'CC BY 3.0', termsUrl: CC_BY_3 },
+      { what: 'Monkeys (chimp)', link: 'https://opengameart.org/content/monkeys', who: 'doudoulolita', terms: 'CC BY-SA 3.0', termsUrl: CC_BY_SA_3 },
+      { what: 'Monkey 3D model', link: 'https://opengameart.org/content/monkey-3d-model-rigged-fbx', who: 'tomk', terms: 'CC0', termsUrl: CC0 },
+      { what: 'Lemur', link: 'https://opengameart.org/content/lemur', who: 'NewDLC', terms: 'CC0', termsUrl: CC0 },
+      { what: 'Poule – 3D Chicken Character', link: 'https://opengameart.org/content/poule-3d-chicken-character', who: 'Gundy', terms: 'CC BY-SA 4.0', termsUrl: CC_BY_SA_4 },
+      { what: 'Sheriff Woody (fan model)', who: 'creator not stated · Woody © Disney/Pixar', terms: 'used with permission' },
+      { what: 'Shrek (Source-engine fan model)', who: 'creator not stated · Shrek © DreamWorks', terms: 'used with permission' },
+      { what: 'Elsa Frozen', link: 'https://sketchfab.com/3d-models/elsa-frozen-2052efd8a61f4d7b98215d0a857cb654', who: 'khyrallah2020 · Elsa © Disney', terms: 'CC BY 4.0', termsUrl: CC_BY },
+      { what: 'Yoda Rig', link: 'https://sketchfab.com/3d-models/yoda-rig-161ecf7f6a6647ae88a8a9dbba6f0cc5', who: 'TheWorm · Yoda © Lucasfilm', terms: 'CC BY-NC 4.0 · used with permission', termsUrl: CC_BY_NC },
+      { what: 'Leon S. Kennedy (RE4)', who: 'creator not stated · Leon © Capcom', terms: 'used with permission' },
+      { what: 'Jack Sparrow ready for animation', link: 'https://sketchfab.com/3d-models/jack-sparrow-ready-for-animation-8ab27af22d9842e28115b53aaae31151', who: 'Nathang30 · Jack Sparrow © Disney', terms: 'CC BY-NC 4.0 · used with permission', termsUrl: CC_BY_NC },
+      { what: 'Crash Bandicoot (PS1 style)', who: 'creator not stated · Crash Bandicoot © Activision', terms: 'used with permission' },
+      { what: 'Mike Wazowski', who: 'creator not stated · Mike © Disney/Pixar', terms: 'used with permission' },
+      { what: 'King Kong textured', link: 'https://sketchfab.com/3d-models/king-kong-textured-b5ede7b915394fc0a7c7fe39d40b1b8f', who: 'Make Joke Horror Official', terms: 'CC BY 4.0', termsUrl: CC_BY },
+      { what: 'Prehistoric Planet: Tyrannosaurus Rex Model', link: 'https://sketchfab.com/3d-models/prehistoric-planet-tyrannosaurus-rex-model-94184dfcc8e241ff9537bc4b23e7fdf5', who: 'Draco', terms: 'CC BY 4.0', termsUrl: CC_BY },
+      { what: 'Universal Animation Library 1 and 2 (skeleton, idles)', link: 'https://opengameart.org/content/universal-animation-library-2', who: 'Quaternius', whoUrl: 'https://quaternius.com', terms: 'CC0', termsUrl: CC0 },
+      { what: 'Hand puppets', who: 'BodyArcade', terms: 'built in code' },
+    ],
+  },
+  {
+    title: 'Dance takes',
+    note: 'Motion captured from these clips and solved onto Buck, the chicken, the lemur, Theo, Shrek, Woody, Yoda, King Kong and Mike Wazowski. Shipped with the app for a later dance feature.',
+    lines: [
+      { what: 'Grands battements et pirouettes; Saut de chat', link: 'https://commons.wikimedia.org/wiki/File:Grands_battements_et_pirouettes.ogv', who: 'Fanny Schertzer', terms: 'CC BY-SA 3.0', termsUrl: CC_BY_SA_3 },
+      { what: 'Demonstration of a 2-step', link: 'https://commons.wikimedia.org/wiki/File:Demonstration_of_a_2-step.webm', who: 'VincaniTV', terms: 'CC BY 3.0', termsUrl: CC_BY_3 },
+      { what: 'The Best Moonwalk Ever', link: 'https://commons.wikimedia.org/wiki/File:The_Best_Moonwalk_Ever,_The_Best_Michael_Jackson_performance.webm', who: 'RichKaz', terms: 'CC BY 3.0', termsUrl: CC_BY_3 },
+      { what: 'Popping dancer', link: 'https://commons.wikimedia.org/wiki/File:Popping_dancer.gif', who: 'Fabrice Tiercelin · Oliver (IMPRO)', terms: 'CC BY 3.0', termsUrl: CC_BY_3 },
     ],
   },
   {

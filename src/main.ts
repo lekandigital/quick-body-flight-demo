@@ -55,6 +55,7 @@ import type { Avatar, BoneName } from './rig/types';
 import {
   type AvatarId,
   isAvatarId,
+  DEFAULT_AVATAR,
   isAvatarAvailable,
   probeOptionalAvatars,
   getAvatarDef,
@@ -192,12 +193,13 @@ async function boot() {
   }
   if (params.has('avatar')) {
     const av = params.get('avatar')!;
-    config.avatar = isAvatarId(av) ? av : 'astronaut';
+    config.avatar = isAvatarId(av) ? av : DEFAULT_AVATAR;
   }
   // optional avatars (local-only files) leave the cycle when absent; a
   // persisted/requested choice that's gone falls back to the default
   await probeOptionalAvatars();
-  if (!isAvatarAvailable(config.avatar)) config.avatar = 'astronaut';
+  // a saved id from an earlier build (astronaut, mannequin…) is no longer an avatar
+  if (!isAvatarId(config.avatar) || !isAvatarAvailable(config.avatar)) config.avatar = DEFAULT_AVATAR;
   createAvatarCards();
 
   // command-bar mode selector: Character is the only live mode this side
